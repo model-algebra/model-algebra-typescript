@@ -24,6 +24,8 @@ export interface ModelData {
     indexes?: Index[];
     sortings?: Record<string, SortKey[]>;
     filters?: Record<string, ModelFilter>;
+    /** Fields that name a record. */
+    title?: string[];
 }
 export interface Change<T> {
     from: T;
@@ -62,6 +64,8 @@ export interface ModelDiff {
     indexes: ItemsDiff<Index>;
     sortings: ItemsDiff<NamedSorting>;
     filters: ItemsDiff<NamedFilter>;
+    /** The title (the fields that name a record), when it differs. */
+    title?: Change<string[] | undefined>;
 }
 export interface ModelSetDiff {
     /** Models only in the new set. */

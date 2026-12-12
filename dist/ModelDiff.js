@@ -53,6 +53,7 @@ export function toModelData(model) {
         indexes: model.indexes?.length ? model.indexes : undefined,
         sortings: model.sortings !== undefined && Object.keys(model.sortings).length > 0 ? model.sortings : undefined,
         filters: model.filters !== undefined && Object.keys(model.filters).length > 0 ? model.filters : undefined,
+        title: model.title,
     });
 }
 function diffItems(from, to, change) {
@@ -112,6 +113,8 @@ export function diffModels(from, to) {
         sortings: diffItems(namedSortings(before), namedSortings(after), changeOf),
         filters: diffItems(namedFilters(before), namedFilters(after), changeOf),
     };
+    if (JSON.stringify(before.title) !== JSON.stringify(after.title))
+        result.title = { from: before.title, to: after.title };
     return isEmptyModelDiff(result) ? null : result;
 }
 /** Differences between two versions of a set of models. */
@@ -133,7 +136,7 @@ function itemsEmpty(items) {
     return items.added.length === 0 && items.removed.length === 0 && items.changed.length === 0;
 }
 export function isEmptyModelDiff(difference) {
-    return Object.keys(difference.metadata).length === 0
+    return difference.title === undefined && Object.keys(difference.metadata).length === 0
         && itemsEmpty(difference.fields) && itemsEmpty(difference.constraints) && itemsEmpty(difference.indexes)
         && itemsEmpty(difference.sortings) && itemsEmpty(difference.filters);
 }
@@ -162,6 +165,7 @@ export function invertDiff(difference) {
             indexes: invertItems(model.indexes),
             sortings: invertItems(model.sortings),
             filters: invertItems(model.filters),
+            ...(model.title !== undefined ? { title: { from: model.title.to, to: model.title.from } } : {}),
         })),
     };
 }

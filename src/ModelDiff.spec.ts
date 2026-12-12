@@ -46,6 +46,16 @@ describe('toModelData', () => {
 });
 
 describe('diffModels', () => {
+    it('reports a changed title, and keeps it in the model data', () => {
+        const titled = { ...clone(user), title: ['email'] };
+        const difference = diffModels(Model.fromJSON(user), Model.fromJSON(titled))!;
+        expect(difference.title).toEqual({ from: undefined, to: ['email'] });
+        expect(diffModels(Model.fromJSON(titled), Model.fromJSON(titled))).toBeNull();
+        expect(toModelData(Model.fromJSON(titled)).title).toEqual(['email']);
+        const inverted = invertDiff({ added: [], removed: [], changed: [difference] }).changed[0];
+        expect(inverted.title).toEqual({ from: ['email'], to: undefined });
+    });
+
     it('is null for equal models, ignoring key order and the version', () => {
         const other = clone(user);
         other.metadata.version = '2.0.0';

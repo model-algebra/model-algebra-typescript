@@ -37,6 +37,8 @@ export interface ModelData {
     indexes?: Index[];
     sortings?: Record<string, SortKey[]>;
     filters?: Record<string, ModelFilter>;
+    /** Fields that name a record. */
+    title?: string[];
 }
 
 export interface Change<T> {
@@ -81,6 +83,8 @@ export interface ModelDiff {
     indexes: ItemsDiff<Index>;
     sortings: ItemsDiff<NamedSorting>;
     filters: ItemsDiff<NamedFilter>;
+    /** The title (the fields that name a record), when it differs. */
+    title?: Change<string[] | undefined>;
 }
 
 export interface ModelSetDiff {
@@ -150,6 +154,7 @@ export function toModelData(model: CommonModel): ModelData {
         indexes: model.indexes?.length ? model.indexes : undefined,
         sortings: model.sortings !== undefined && Object.keys(model.sortings).length > 0 ? model.sortings : undefined,
         filters: model.filters !== undefined && Object.keys(model.filters).length > 0 ? model.filters : undefined,
+        title: model.title,
     });
 }
 
@@ -217,6 +222,7 @@ export function diffModels(from: CommonModel, to: CommonModel): ModelDiff | null
         sortings: diffItems(namedSortings(before), namedSortings(after), changeOf),
         filters: diffItems(namedFilters(before), namedFilters(after), changeOf),
     };
+    if (JSON.stringify(before.title) !== JSON.stringify(after.title)) result.title = { from: before.title, to: after.title };
     return isEmptyModelDiff(result) ? null : result;
 }
 
@@ -240,7 +246,7 @@ function itemsEmpty(items: ItemsDiff<unknown, unknown>): boolean {
 }
 
 export function isEmptyModelDiff(difference: ModelDiff): boolean {
-    return Object.keys(difference.metadata).length === 0
+    return difference.title === undefined && Object.keys(difference.metadata).length === 0
         && itemsEmpty(difference.fields) && itemsEmpty(difference.constraints) && itemsEmpty(difference.indexes)
         && itemsEmpty(difference.sortings) && itemsEmpty(difference.filters);
 }
@@ -272,6 +278,7 @@ export function invertDiff(difference: ModelSetDiff): ModelSetDiff {
             indexes: invertItems(model.indexes),
             sortings: invertItems(model.sortings),
             filters: invertItems(model.filters),
+            ...(model.title !== undefined ? { title: { from: model.title.to, to: model.title.from } } : {}),
         })),
     };
 }
